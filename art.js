@@ -62,9 +62,11 @@ function cardHTML(card, taken) {
     card.meds.map((m, k) => m.need ? `<div class="dose" role="img" aria-label="${esc(`${t.need}: ${m.name}, ${t[m.form]} × ${m.need.dose ? T.num(m.need.dose) : '?'}`)}">${mark(k)}${m.need.dose ? pics(m.form, m.need.dose) + amount(m, m.need.dose) : '?'}</div>` : '').join('')}</div></div>` : '');
   const li = (i, s) => `<li>${i}<span>${esc(s)}</span></li>`;
   const about = card.meds.map((m, k) => `<div>${mark(k)}<div><b dir="auto">${esc(m.name || '…')}</b><ul>${
-    (m.food === 'any' ? '' : li(svg(ICON[m.food], 'food'), t[m.food])) + (m.need ? li(clock(m.need.gap), t.gap + ': ' + (m.need.gap ?? '?')) + li(stop(m.need.dose && m.need.times ? T.num(m.need.dose * m.need.times) : null), t.most + ': ' + t[m.form] + '\u00a0×\u00a0' + (m.need.dose && m.need.times ? T.num(m.need.dose * m.need.times) : '?')) : '') + (m.days || !m.need ? li(calendar(m.days), m.days ? t.days + ': ' + m.days : t.daily) : '') + m.warn.map(w => li(svg(ICON[w]), t[w])).join('')}</ul></div></div>`).join('');
+    (m.food === 'any' ? '' : li(svg(ICON[m.food], 'food'), t[m.food])) + (m.need ? li(clock(m.need.gap), t.gap + ': ' + (m.need.gap ?? '?')) + li(stop(m.need.dose && m.need.times ? T.num(m.need.dose * m.need.times) : null), t.most + ': ' + t[m.form] + '\u00a0×\u00a0' + (m.need.dose && m.need.times ? T.num(m.need.dose * m.need.times) : '?')) : '') + (m.days || (!m.need && m.days === 0) ? li(calendar(m.days), m.days ? t.days + ': ' + m.days : t.daily) : '') + m.warn.map(w => li(svg(ICON[w]), t[w])).join('')}</ul></div></div>`).join('');
   return `<article class="card" lang="${l.tag}" dir="${l.dir}">${l.reviewed ? '' : '<div class="draft" lang="en" dir="ltr">Draft translation. Not for patient use until reviewed.</div>'}<header><b>${esc(t.title)}</b><span>${esc(t.match)}</span></header>${bands}<div class="about">${about}<p class="ask">${esc(t.ask)}</p></div></article>`;
 }
 const icon = k => T.SLOTS.includes(k) ? svg(SKY[T.SLOTS.indexOf(k)]) : T.FORMS.includes(k) ? pics(k, 1) : k === 'days' ? calendar(7) : k === 'daily' ? calendar(0) : k === 'need' ? svg(NEED) : k === 'gap' ? clock(6) : k === 'most' ? stop(4) : k === 'match' ? mark(0) : ICON[k] ? svg(ICON[k]) : '';
-return { esc, mark: i => mark(i), sky: i => svg(SKY[i]), icon, cardHTML };
+const either = svg(PLATE(24, 17) + '<path d="M16 27l6 6 11-13" ' + line + '/>');
+const speaker = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l11-9v30l-11-9H6z" fill="currentColor"/><path d="M33 17c4 4 4 10 0 14M38 11c8 8 8 18 0 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
+return { pics, either, speaker, esc, mark: i => mark(i), sky: i => svg(SKY[i]), icon, cardHTML };
 })();

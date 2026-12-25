@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Tamga medicine cards</title>
-<meta name="claude:search" content="Tamga opens with a 3D scroll story: a day passes from dawn to night while glossy shapes land on medicine boxes, ending in a small match-the-shape game. Below is a working tool where pharmacists enter medicines and doses, check a plain-English readback, and get a picture card in seven languages. Also known as a pictogram prescription label or visual medication schedule maker.">
+<meta name="claude:search" content="Tamga opens with a 3D scroll story: a day passes over a wooden bedside table with a pill bottle, blister packs, a clock and a lamp, while a pen draws a simple shape on each medicine box, ending in a small match-the-shape game. Below is a guided card maker that asks one question at a time with picture buttons, then gives a picture card in seven languages. Also known as a pictogram prescription label or visual medication schedule maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Noto+Sans+Arabic:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -14,40 +14,52 @@
 <main id="top">
 <section id="story" aria-label="How Tamga works">
   <div class="track"><div id="stage"></div></div>
-  <div class="panel"><h1>Medicine instructions you can follow without reading</h1><p>One shape on the box. The same shape on the card.</p><p><a class="go" href="#make">Make a card</a></p></div>
+  <div class="panel"><h1>Medicine instructions you can follow without reading</h1><p>One shape on the box. The same shape on the card.</p><p class="row"><a class="go" href="#make">Make a card</a><button type="button" class="ghost" id="demo">See a finished card</button></p></div>
   <div class="panel"><h2>To someone who can’t read the label, every box looks the same</h2><p>Which one is for the morning? Which one do you stop after a week?</p></div>
   <div class="panel"><h2>So the pharmacist gives each box its own mark</h2><p>A circle, a triangle, a square. Drawn with a pen in two seconds.</p></div>
   <div class="panel night"><h2>Now you try. Which box does the card mean?</h2>
-    <div class="game"><div id="cue" role="img"></div><div><div id="picks" role="group" aria-label="Pick a box"></div><p id="told" role="status">Tap a box, or a shape here.</p></div></div></div>
+    <div class="game"><div id="cue" role="img"></div><div><div id="picks" role="group" aria-label="Pick a box"></div><p id="told" role="status">Tap a box, or a shape here.</p></div></div><p><a class="go light" href="#make">Make a card</a></p></div>
 </section>
-<section class="band lead"><h2>Make a real card</h2><p>Enter the prescription, choose the patient’s language, check it, and hand it over.</p></section>
-<section class="band work" id="make">
-  <form id="form" autocomplete="off">
-    <div class="row between"><h2>Prescription</h2><div class="row"><button type="button" id="undo" class="quiet" disabled>Undo</button><button type="button" id="clear" class="quiet">New card</button></div></div>
-    <p class="note" id="sample">Sample prescription, not medical advice. Change anything.</p>
-    <div id="tabs" role="group" aria-label="Medicines on this card"></div>
-    <label for="name">Medicine and strength</label>
-    <input id="name" maxlength="40" placeholder="Name and strength, as printed on the box">
-    <fieldset><legend>Form</legend><div class="chips" id="forms"></div></fieldset>
-    <fieldset><legend>How much, and when</legend><div class="chips" id="modes"></div><div id="slots"></div><div id="needs" hidden><label for="n-dose">Take each time<select id="n-dose"></select></label><label for="n-gap">Wait at least<select id="n-gap"></select></label><label for="n-times">Most in 24 hours<select id="n-times"></select></label></div></fieldset>
-    <fieldset><legend>Food</legend><div class="chips" id="foods"></div></fieldset>
-    <fieldset><legend>How long</legend><div class="row"><label class="inline" for="days">Days</label><input id="days" type="number" inputmode="numeric" min="1" max="90"><label class="check"><input type="checkbox" id="ongoing"> Ongoing</label></div></fieldset>
-    <fieldset><legend>Warnings</legend><div class="chips" id="warns"></div></fieldset>
-  </form>
-  <div class="result">
-    <div class="row between"><label for="lang">Patient’s language</label><select id="lang"></select></div>
-    <div id="card"></div>
-    <section id="check" aria-label="Final check">
-      <h2>Check before you hand it over</h2>
-      <div id="read"></div>
-      <ul id="problems" role="alert"></ul>
-      <label class="check big"><input type="checkbox" id="ok"> This matches the prescription</label>
-      <div id="out" hidden>
-        <div id="qr"></div>
-        <div><p id="qrnote"></p><div class="row"><button type="button" id="print">Print card</button><button type="button" id="stick">Print box stickers</button><button type="button" id="copy">Copy text</button><button type="button" id="view" class="quiet">Open patient view</button></div><p id="said" role="status"></p></div>
+<section class="band work" id="make" aria-label="Card maker">
+  <form id="form" autocomplete="off" novalidate>
+    <div class="head">
+      <div class="row between"><h2 class="kick">Make a card</h2><div class="row"><button type="button" id="example" class="quiet">Fill in an example</button><button type="button" id="undo" class="quiet">Undo</button><button type="button" id="clear" class="quiet">Start over</button></div></div>
+      <ol id="path"></ol>
+      <h3 id="q" tabindex="-1"></h3>
+    </div>
+    <div class="body">
+      <div data-step="lang"><div class="tiles langs" id="langs" role="group" aria-label="Patient’s language"></div>
+        <p class="note">Languages marked “draft” still need a pharmacist’s approval, so their cards carry a red notice.</p></div>
+      <div data-step="name">
+        <label for="name">Name and strength, as printed on the box</label>
+        <input id="name" maxlength="40" placeholder="Start typing, for example Amox">
+        <div class="chips" id="hints" role="group" aria-label="Suggestions"></div>
+        <h4>What does it look like?</h4><div class="tiles" id="forms" role="group" aria-label="What does it look like?"></div>
+        <p class="yours"><span id="mine"></span><span>This medicine’s mark. You’ll draw it on the box at the end.</span></p>
       </div>
-    </section>
-  </div>
+      <div data-step="when">
+        <h4>How much each time?</h4><div class="tiles amounts" id="amount" role="group" aria-label="How much each time?"></div>
+        <div id="rest"><h4>How often?</h4><div class="chips" id="often" role="group" aria-label="How often?"></div>
+        <div id="set"><p class="note">Tap a time to switch it on or off.</p><div id="slots"></div></div>
+        <div id="needs"><h4>Wait at least how many hours between doses?</h4><div class="chips" id="gap" role="group" aria-label="Hours between doses"></div>
+          <h4>Most doses in 24 hours?</h4><div class="chips" id="times" role="group" aria-label="Most doses in 24 hours"></div></div></div>
+      </div>
+      <div data-step="more">
+        <h4>For how long?</h4><div class="chips" id="long" role="group" aria-label="For how long?"></div>
+        <label class="inline" for="days">Another number of days <input id="days" type="number" inputmode="numeric" min="1" max="90"></label>
+        <h4>With food?</h4><div class="tiles" id="foods" role="group" aria-label="With food?"></div>
+        <h4>Any warnings? <small>Skip this if there are none</small></h4><div class="tiles" id="warns" role="group" aria-label="Warnings"></div>
+      </div>
+      <div data-step="check"><div id="read"></div><button type="button" id="add" class="quiet wide">+ Add another medicine</button></div>
+      <div data-step="done">
+        <div class="give"><h4>1. Mark the boxes</h4><p>Draw each shape on its box with a pen, or print stickers.</p><ul id="todraw"></ul><button type="button" id="stick" class="quiet">Print box stickers</button></div>
+        <div class="give"><h4>2. Give the card</h4><div id="out"><div id="qr"></div><div><p id="qrnote"></p><div class="row"><button type="button" id="print">Print card</button><button type="button" id="view" class="quiet">See what the patient sees</button><button type="button" id="copy" class="quiet">Copy as text</button></div><p id="said" role="status"></p></div></div></div>
+        <div class="row"><button type="button" id="change" class="quiet">Change something</button><button type="button" id="again" class="quiet">Make another card</button></div>
+      </div>
+    </div>
+    <div class="foot" id="foot"><p id="problem" role="alert"></p><button type="button" id="back" class="quiet">Back</button><button type="submit" id="next">Next</button></div>
+  </form>
+  <aside class="result" aria-label="The patient’s card"><p class="note" id="cardnote"></p><div id="card"></div></aside>
 </section>
 <section class="band why" id="why">
   <h2>In one trial, picture instructions cut dosing errors from 47.8% to 5.4%</h2>
@@ -67,7 +79,7 @@
   <h2>Built so a wrong card is hard to make</h2>
   <div class="grid">
     <div><h3>Fixed phrases, no live translation</h3><p>Patients only see wording from a fixed phrasebook. Nothing is translated on the spot, so nothing can be invented.</p></div>
-    <div><h3>Every card needs a human check</h3><p>The code and print button stay locked until someone confirms the plain-English readback. Any edit locks them again.</p></div>
+    <div><h3>Every card needs a human check</h3><p>The code and print button stay locked until someone confirms, in plain English, that the card matches the prescription. Any edit locks them again.</p></div>
     <div><h3>No patient records</h3><p>There is no field for a patient’s name and no server storing cards. The card travels inside the QR code.</p></div>
     <div><h3>Damaged codes are refused</h3><p>Each card link carries a checksum. If part of it is lost or changed, the patient sees an error, not a wrong dose.</p></div>
   </div>
