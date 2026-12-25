@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tamga medicine cards</title>
+<meta name="claude:search" content="Tamga opens with a 3D scroll story: a day passes from dawn to night while glossy shapes land on medicine boxes, ending in a small match-the-shape game. Below is a working tool where pharmacists enter medicines and doses, check a plain-English readback, and get a picture card in seven languages. Also known as a pictogram prescription label or visual medication schedule maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Noto+Sans+Arabic:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="shop">
+<header class="band top">
+  <a class="logo" href="#top" aria-label="Tamga"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="14" r="9"/><path d="M34 4l11 19H23z"/><path d="M4 28h19v17H4z"/><path d="M35 26l10 10-10 10-10-10z"/></svg>Tamga</a>
+  <nav><a href="#make">Make a card</a><a href="#why">Why it works</a><a href="#safety">Safety</a></nav>
+</header>
+<main id="top">
+<section id="story" aria-label="How Tamga works">
+  <div class="track"><div id="stage"></div></div>
+  <div class="panel"><h1>Medicine instructions you can follow without reading</h1><p>One shape on the box. The same shape on the card.</p><p><a class="go" href="#make">Make a card</a></p></div>
+  <div class="panel"><h2>To someone who can’t read the label, every box looks the same</h2><p>Which one is for the morning? Which one do you stop after a week?</p></div>
+  <div class="panel"><h2>So the pharmacist gives each box its own mark</h2><p>A circle, a triangle, a square. Drawn with a pen in two seconds.</p></div>
+  <div class="panel night"><h2>Now you try. Which box does the card mean?</h2>
+    <div class="game"><div id="cue" role="img"></div><div><div id="picks" role="group" aria-label="Pick a box"></div><p id="told" role="status">Tap a box, or a shape here.</p></div></div></div>
+</section>
+<section class="band lead"><h2>Make a real card</h2><p>Enter the prescription, choose the patient’s language, check it, and hand it over.</p></section>
+<section class="band work" id="make">
+  <form id="form" autocomplete="off">
+    <div class="row between"><h2>Prescription</h2><div class="row"><button type="button" id="undo" class="quiet" disabled>Undo</button><button type="button" id="clear" class="quiet">New card</button></div></div>
+    <p class="note" id="sample">Sample prescription, not medical advice. Change anything.</p>
+    <div id="tabs" role="group" aria-label="Medicines on this card"></div>
+    <label for="name">Medicine and strength</label>
+    <input id="name" maxlength="40" placeholder="Name and strength, as printed on the box">
+    <fieldset><legend>Form</legend><div class="chips" id="forms"></div></fieldset>
+    <fieldset><legend>How much, and when</legend><div class="chips" id="modes"></div><div id="slots"></div><div id="needs" hidden><label for="n-dose">Take each time<select id="n-dose"></select></label><label for="n-gap">Wait at least<select id="n-gap"></select></label><label for="n-times">Most in 24 hours<select id="n-times"></select></label></div></fieldset>
+    <fieldset><legend>Food</legend><div class="chips" id="foods"></div></fieldset>
+    <fieldset><legend>How long</legend><div class="row"><label class="inline" for="days">Days</label><input id="days" type="number" inputmode="numeric" min="1" max="90"><label class="check"><input type="checkbox" id="ongoing"> Ongoing</label></div></fieldset>
+    <fieldset><legend>Warnings</legend><div class="chips" id="warns"></div></fieldset>
+  </form>
+  <div class="result">
+    <div class="row between"><label for="lang">Patient’s language</label><select id="lang"></select></div>
+    <div id="card"></div>
+    <section id="check" aria-label="Final check">
+      <h2>Check before you hand it over</h2>
+      <div id="read"></div>
+      <ul id="problems" role="alert"></ul>
+      <label class="check big"><input type="checkbox" id="ok"> This matches the prescription</label>
+      <div id="out" hidden>
+        <div id="qr"></div>
+        <div><p id="qrnote"></p><div class="row"><button type="button" id="print">Print card</button><button type="button" id="stick">Print box stickers</button><button type="button" id="copy">Copy text</button><button type="button" id="view" class="quiet">Open patient view</button></div><p id="said" role="status"></p></div>
+      </div>
+    </section>
+  </div>
+</section>
+<section class="band why" id="why">
+  <h2>In one trial, picture instructions cut dosing errors from 47.8% to 5.4%</h2>
+  <div class="cols">
+    <div class="bars">
+      <div class="people"><div><b>47.8%</b><p>got the dose wrong with usual counselling</p><div class="dots" data-n="48" role="img" aria-label="48 of 100 tablets coloured"></div></div>
+      <div><b>5.4%</b><p>got it wrong with a picture sheet</p><div class="dots" data-n="5" role="img" aria-label="5 of 100 tablets coloured"></div></div></div>
+      <p class="note">Each tablet is one caregiver in a hundred, rounded. Wrong means a daily liquid medicine given more than 20% off the prescribed dose. Randomized trial, <a href="https://psnet.ahrq.gov/issue/randomized-controlled-trial-pictogram-based-intervention-reduce-liquid-medication-dosing">Yin et al., 2008</a>. It tested a different picture sheet. Tamga itself has not been trialled yet.</p>
+    </div>
+    <dl>
+      <div><dt>739 million</dt><dd>adults lacked basic literacy in 2024, <a href="https://www.vaticannews.va/en/world/news/2025-09/international-literacy-day-literacy-is-foundation-for-technology.print.html">UNESCO figure via Vatican News</a></dd></div>
+      <div><dt>$42 billion</dt><dd>is the estimated yearly cost of medication errors worldwide, <a href="https://www.who.int/news-room/detail/29-03-2017-who-launches-global-effort-to-halve-medication-related-errors-in-5-years">according to the WHO</a></dd></div>
+    </dl>
+  </div>
+</section>
+<section class="band safety" id="safety">
+  <h2>Built so a wrong card is hard to make</h2>
+  <div class="grid">
+    <div><h3>Fixed phrases, no live translation</h3><p>Patients only see wording from a fixed phrasebook. Nothing is translated on the spot, so nothing can be invented.</p></div>
+    <div><h3>Every card needs a human check</h3><p>The code and print button stay locked until someone confirms the plain-English readback. Any edit locks them again.</p></div>
+    <div><h3>No patient records</h3><p>There is no field for a patient’s name and no server storing cards. The card travels inside the QR code.</p></div>
+    <div><h3>Damaged codes are refused</h3><p>Each card link carries a checksum. If part of it is lost or changed, the patient sees an error, not a wrong dose.</p></div>
+  </div>
+  <p class="limits"><strong>What this version cannot do.</strong> It does not check whether a dose is safe, spot interactions, or handle doses that change over time. Translations other than English are drafts and must be approved by a pharmacist who speaks the language before patient use. Until then, cards carry a draft notice.</p>
+</section>
+</main>
+<footer class="band"><p class="tools"><a href="#review">Review a translation</a><a href="#study">Run a comprehension test</a></p><p>Tamga is a prototype. A tamga is a simple mark that families across Central Asia used to show what was theirs, no reading needed.</p></footer>
+</div>
+<div id="patient" hidden></div>
+<div id="desk" hidden></div>
+<div id="stickers"></div>
+<script src="qrcode.js"></script><script src="core.js"></script><script src="art.js"></script><script src="tools.js"></script><script src="app.js"></script>
+</body></html>
