@@ -4,7 +4,7 @@ Picture medicine cards for patients who cannot read the label. Static site: no s
     npx serve .          # run locally
     node --test          # core tests
 
-Every push to `main` runs the tests and deploys to GitHub Pages (Settings > Pages > Source: GitHub Actions). Any other static host works too. On a real host the QR code opens the picture card; inside a sandboxed preview it holds the text instructions instead.
+Every push to `main` runs the tests and publishes the site to the `gh-pages` branch, which GitHub Pages serves at https://inomovhusan5-prog.github.io/tamga/. Any other static host works too. On a real host the QR code opens the picture card; inside a sandboxed preview it holds the text instructions instead.
 
 - `core.js` phrasebook, validation, link codec
 - `art.js` pictograms and the card
