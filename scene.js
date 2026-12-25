@@ -32,7 +32,7 @@ picks.innerHTML = NAMES.map((n, i) => `<button type="button" data-m="${i}" aria-
 function pick(m) {
   if (busy) return;
   const right = m === ASK[round][1];
-  told.textContent = right ? 'That’s the one. You didn’t need a word.' : 'Not that box. Look for the same shape.';
+  told.textContent = TamgaUI.t(right ? 'right' : 'wrong');
   onSort(m, right);
   if (right) { busy = true; setTimeout(() => { round = (round + 1) % ASK.length; busy = false; ask(); }, 1900); }
 }
@@ -260,6 +260,7 @@ function build() {
     cam.aspect = w / h; cam.updateProjectionMatrix();
     H = 2 * Math.tan(cam.fov * PI / 360) * cam.position.z; W = H * cam.aspect; wide = w > 860;
   }
+  const flip = () => document.documentElement.dir === 'rtl' ? -1 : 1;   // the words move to the right, so the table moves to the left
   const rgb = (c, v) => c.setRGB(...v.map(n => n / 255)).convertSRGBToLinear();
   function frame(ms) {
     // On a slow device, draw fewer pixels rather than stutter.
@@ -269,7 +270,7 @@ function build() {
     flat(p); mx += (tx - mx) * .06; my += (ty - my) * .06;
     const night = clamp(p - 2), row = clamp((p - .3) * 1.6), [si, sf] = at(p), step = list => mix(list[si], list[si + 1], sf);
     const s = wide ? Math.min(1.02, W * .55 / 7.3) : Math.min(1, W / mix(5.6, 5.1, row));
-    rig.scale.setScalar(s); rig.position.set(wide ? W * .235 : 0, wide ? -.75 : -H * .235, 0); rig.rotation.set(.2 + my * .06, mx * .16 + (wide ? -.1 : 0) * (1 - row), 0);
+    rig.scale.setScalar(s); rig.position.set(wide ? W * .235 * flip() : 0, wide ? -.75 : -H * .235, 0); rig.rotation.set(.2 + my * .06, mx * .16 + (wide ? -.1 : 0) * (1 - row), 0);
     moves.forEach(([o, list, late]) => pose(o, list, p, late));
     const k0 = 1 - clamp(p * 2);
     marks.forEach((m, i) => { m.position.y += Math.sin(t * 1.1 + i * 2) * .1 * k0; m.rotation.y += Math.sin(t * .7 + i) * .28 * k0; m.rotation.x += Math.cos(t * .6 + i) * .12 * k0; m.visible = m.position.y < 7; });
@@ -296,9 +297,9 @@ function build() {
     const lit = ease(clamp((p - 2.25) / .4)); bulb.intensity = lit * 2.2; shadeMat.emissiveIntensity = lit * .75; lampGlow.material.opacity = lit * .55; bulbMat.color.setRGB(1, mix(.95, .85, lit), mix(.9, .55, lit));
     const L = wide ? [[-.16, .3], [.2, .36], [.36, .2], [.4, -.7]] : [[.28, .02], [.3, .03], [.3, -.02], [.3, -.9]], deep = 23 / 14, big = wide ? 1.1 : .55;
     const along = k => mix(L[si][k], L[si + 1][k], sf);
-    sun.position.x = along(0) * W * deep; sun.position.y = along(1) * H * deep; rgb(sun.children[0].material.color, blend(SUNS, p)); rgb(sunGlow.material.color, blend(SUNS, p)); sun.scale.setScalar(big);
-    const up = ease(clamp((p - 2.3) / .5)); moon.visible = up > 0; moon.position.x = (wide ? .34 : .32) * W * deep; moon.position.y = mix(.75, wide ? .36 : -.03, up) * H * deep; moon.scale.setScalar(big); moon.rotation.set(0, Math.sin(t * .5) * .3, .45);
-    stars.forEach((m, i) => { const [x, y, r] = m.userData; m.visible = night > .2; m.position.x = (wide ? .42 + x * .45 : x * .8) * W; m.position.y = wide ? y * H * .8 : (.05 - (y + .2) * .22) * H; m.scale.setScalar(r * up * (wide ? 1 : .7) * (1 + Math.sin(t * 1.5 + i) * .15) || .001); m.rotation.set(0, Math.sin(t * .6 + i) * .6, i); });
+    sun.position.x = along(0) * W * deep * (wide ? flip() : 1); sun.position.y = along(1) * H * deep; rgb(sun.children[0].material.color, blend(SUNS, p)); rgb(sunGlow.material.color, blend(SUNS, p)); sun.scale.setScalar(big);
+    const up = ease(clamp((p - 2.3) / .5)); moon.visible = up > 0; moon.position.x = (wide ? .34 * flip() : .32) * W * deep; moon.position.y = mix(.75, wide ? .36 : -.03, up) * H * deep; moon.scale.setScalar(big); moon.rotation.set(0, Math.sin(t * .5) * .3, .45);
+    stars.forEach((m, i) => { const [x, y, r] = m.userData; m.visible = night > .2; m.position.x = (wide ? (.42 + x * .45) * flip() : x * .8) * W; m.position.y = wide ? y * H * .8 : (.05 - (y + .2) * .22) * H; m.scale.setScalar(r * up * (wide ? 1 : .7) * (1 + Math.sin(t * 1.5 + i) * .15) || .001); m.rotation.set(0, Math.sin(t * .6 + i) * .6, i); });
     clouds.forEach((c, i) => { const [cx, cy] = wide ? c.userData.wide : c.userData.narrow; c.scale.setScalar(c.userData.s * (wide ? 1 : .6)); c.position.x = cx * W * .75 + Math.sin(t * .12 + i * 2) * .5; c.position.y = cy * H * .75; });
     cloudMat.color.setRGB(...[1, 1, 1].map((v, i) => mix(v, [.16, .23, .46][i], night)));
     cam.position.x = mx * .4; cam.lookAt(0, 0, 0);

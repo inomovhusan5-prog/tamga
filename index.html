@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Tamga medicine cards</title>
-<meta name="claude:search" content="Tamga opens with a 3D scroll story: a day passes over a wooden bedside table with a pill bottle, blister packs, a clock and a lamp, while a pen draws a simple shape on each medicine box, ending in a small match-the-shape game. Below is a guided card maker that asks one question at a time with picture buttons, then gives a picture card in seven languages. Also known as a pictogram prescription label or visual medication schedule maker.">
+<meta name="claude:search" content="Tamga opens with a 3D scroll story: a day passes over a wooden bedside table with a pill bottle, blister packs, a clock and a lamp, while a pen draws a simple shape on each medicine box, ending in a small match-the-shape game. Below is a guided card maker that asks one question at a time with picture buttons, then gives a picture card in seven languages; the page itself is available in the same seven. Also known as a pictogram prescription label or visual medication schedule maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Noto+Sans+Arabic:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -9,7 +9,7 @@
 <div id="shop">
 <header class="band top">
   <a class="logo" href="#top" aria-label="Tamga"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="14" r="9"/><path d="M34 4l11 19H23z"/><path d="M4 28h19v17H4z"/><path d="M35 26l10 10-10 10-10-10z"/></svg>Tamga</a>
-  <nav><a href="#make">Make a card</a><a href="#why">Why it works</a><a href="#safety">Safety</a></nav>
+  <nav><a href="#make">Make a card</a><a href="#why">Why it works</a><a href="#safety">Safety</a></nav><label class="tongue"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M2.500 12h19M12 2.500c5.500 6 5.500 13 0 19M12 2.500c-5.500 6-5.500 13 0 19"/></svg><select id="tongue" aria-label="Page language"></select></label>
 </header>
 <main id="top">
 <section id="story" aria-label="How Tamga works">
@@ -26,6 +26,7 @@
       <div class="row between"><h2 class="kick">Make a card</h2><div class="row"><button type="button" id="example" class="quiet">Fill in an example</button><button type="button" id="undo" class="quiet">Undo</button><button type="button" id="clear" class="quiet">Start over</button></div></div>
       <ol id="path"></ol>
       <h3 id="q" tabindex="-1"></h3>
+      <button type="button" id="whole" class="quiet" hidden></button>
     </div>
     <div class="body">
       <div data-step="lang"><div class="tiles langs" id="langs" role="group" aria-label="Patient’s language"></div>
@@ -59,7 +60,7 @@
     </div>
     <div class="foot" id="foot"><p id="problem" role="alert"></p><button type="button" id="back" class="quiet">Back</button><button type="submit" id="next">Next</button></div>
   </form>
-  <aside class="result" aria-label="The patient’s card"><p class="note" id="cardnote"></p><div id="card"></div></aside>
+  <aside class="result" aria-label="The patient’s card"><p class="note" id="cardnote"></p><div id="card" translate="no"></div></aside>
 </section>
 <section class="band why" id="why">
   <h2>In one trial, picture instructions cut dosing errors from 47.8% to 5.4%</h2>
@@ -88,8 +89,8 @@
 </main>
 <footer class="band"><p class="tools"><a href="#review">Review a translation</a><a href="#study">Run a comprehension test</a></p><p>Tamga is a prototype. A tamga is a simple mark that families across Central Asia used to show what was theirs, no reading needed.</p></footer>
 </div>
-<div id="patient" hidden></div>
-<div id="desk" hidden></div>
+<div id="patient" translate="no" hidden></div>
+<div id="desk" lang="en" dir="ltr" hidden></div>
 <div id="stickers"></div>
-<script src="qrcode.js"></script><script src="core.js"></script><script src="art.js"></script><script src="tools.js"></script><script src="app.js"></script>
+<script src="qrcode.js"></script><script src="core.js"></script><script src="i18n.js"></script><script src="art.js"></script><script src="tools.js"></script><script src="app.js"></script>
 </body></html>

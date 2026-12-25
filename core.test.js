@@ -43,14 +43,14 @@ test('every valid "only when needed" rule survives the link, and no impossible o
 });
 test('"only when needed" never tells the patient to take it every day', () => {
   for (const l in T.LANGS) { const x = T.toText({ lang: l, meds: [prn()] }), t = T.LANGS[l].t; assert.ok(!x.includes(t.daily)); assert.ok(x.includes(t.most + ': ' + t.tablet + ' × 4')); assert.ok(x.includes(t.gap + ': 6')); }
-  assert.equal(T.readback(prn({ dose: 2 })).perDay, 'at most 8 tablets in 24 hours');
+  assert.ok(T.toText({ lang: 'en', meds: [prn({ dose: 2 })] }).includes(T.LANGS.en.t.most + ': ' + T.LANGS.en.t.tablet + ' × 8'));
 });
-test('readback adds up', () => {
-  const r = T.readback(med());
-  assert.equal(r.perDay, '3 capsules'); assert.equal(r.supply, '21 capsules for 7 days');
-  assert.equal(r.take, '1 capsule in the morning, 1 capsule at midday, 1 capsule at bedtime');
-});
+test('the daily total adds up', () => { assert.equal(T.total(med()), 3); });
 test('patient text contains no English phrases in other languages', () => {
   const en = Object.values(T.LANGS.en.t);
   for (const l in T.LANGS) if (l !== 'en') { const x = T.toText({ lang: l, meds: [med({ warn: T.WARN, food: 'after' })] }); for (const p of en) assert.ok(!x.includes(p), l + p); }
+});
+test('1½ keeps its order in right-to-left text', () => {
+  const x = T.toText({ lang: 'ar', meds: [med({ form: 'tablet', doses: [1.5, 0, 0, 0] })] });
+  assert.ok(x.includes('\u200e1½\u200e'));
 });

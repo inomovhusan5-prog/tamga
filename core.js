@@ -34,28 +34,28 @@
       'No alcohol', 'May make you sleepy. Do not drive.', 'Finish all of it, even if you feel better', 'Shake the bottle', 'Keep in the fridge', 'Swallow whole',
       'My medicines', 'Match the mark on the box', 'Questions? Ask your pharmacist.', 'Taken', 'Listen', 'Only when needed', 'Hours to wait before the next dose', 'Most in 24 hours']),
     es: L('Español', 'es-ES', false, ['Mañana', 'Mediodía', 'Tarde', 'Al acostarse', 'Tableta', 'Cápsula', 'Líquido (ml)', 'Gotas', 'Inhalaciones',
-      'Antes de comer', 'Con comida', 'Después de comer', 'Número de días', 'Todos los días. No lo deje sin consultar.',
-      'Sin alcohol', 'Puede dar sueño. No conduzca.', 'Termínelo todo, aunque se sienta mejor', 'Agite el frasco', 'Guardar en la nevera', 'Tragar entero',
+      'Antes de comer', 'Con comida', 'Después de comer', 'Número de días', 'Todos los días. No lo deje sin consultar antes.',
+      'No beba alcohol', 'Puede dar sueño. No conduzca.', 'Tómelo hasta terminarlo todo, aunque se sienta mejor', 'Agite el frasco', 'Guárdelo en la nevera', 'Tráguelo entero, sin masticar',
       'Mis medicinas', 'Busque la misma marca en la caja', '¿Preguntas? Consulte a su farmacéutico.', 'Tomado', 'Escuchar', 'Solo si lo necesita', 'Horas de espera antes de la siguiente dosis', 'Máximo en 24 horas']),
     fr: L('Français', 'fr-FR', false, ['Matin', 'Midi', 'Soir', 'Au coucher', 'Comprimé', 'Gélule', 'Liquide (ml)', 'Gouttes', 'Bouffées',
-      'Avant de manger', 'En mangeant', 'Après avoir mangé', 'Nombre de jours', 'Tous les jours. Ne pas arrêter sans demander.',
-      'Pas d’alcool', 'Peut endormir. Ne conduisez pas.', 'Finissez tout, même si vous allez mieux', 'Agitez le flacon', 'Garder au réfrigérateur', 'Avaler entier',
+      'Avant de manger', 'En mangeant', 'Après avoir mangé', 'Nombre de jours', 'Tous les jours. N’arrêtez pas sans demander conseil.',
+      'Ne buvez pas d’alcool', 'Peut donner envie de dormir. Ne conduisez pas.', 'Prenez-le jusqu’au bout, même si vous allez mieux', 'Agitez le flacon', 'Gardez au réfrigérateur', 'Avalez entier, sans croquer',
       'Mes médicaments', 'Cherchez la même marque sur la boîte', 'Des questions ? Demandez à votre pharmacien.', 'Pris', 'Écouter', 'Seulement si besoin', 'Heures à attendre avant la prochaine dose', 'Maximum en 24 heures']),
-    ru: L('Русский', 'ru-RU', false, ['Утро', 'Полдень', 'Вечер', 'Перед сном', 'Таблетка', 'Капсула', 'Жидкость (мл)', 'Капли', 'Вдохи',
-      'До еды', 'Во время еды', 'После еды', 'Количество дней', 'Каждый день. Не прекращайте без консультации.',
-      'Без алкоголя', 'Может вызвать сонливость. Не садитесь за руль.', 'Допейте до конца, даже если стало лучше', 'Встряхните флакон', 'Хранить в холодильнике', 'Глотать целиком',
-      'Мои лекарства', 'Найдите такой же знак на коробке', 'Есть вопросы? Спросите фармацевта.', 'Принято', 'Слушать', 'Только при необходимости', 'Сколько часов ждать до следующего приёма', 'Не больше за 24 часа']),
+    ru: L('Русский', 'ru-RU', false, ['Утром', 'Днём', 'Вечером', 'Перед сном', 'Таблетка', 'Капсула', 'Жидкое лекарство (мл)', 'Капли', 'Вдохи',
+      'До еды', 'Во время еды', 'После еды', 'Сколько дней', 'Каждый день. Не прекращайте приём без консультации.',
+      'Не пейте алкоголь', 'Может вызвать сонливость. Не садитесь за руль.', 'Принимайте до конца, даже если стало лучше', 'Встряхните флакон', 'Храните в холодильнике', 'Глотайте целиком, не разжёвывая',
+      'Мои лекарства', 'Найдите такой же знак на коробке', 'Есть вопросы? Спросите фармацевта.', 'Принято', 'Слушать', 'Только при необходимости', 'Сколько часов ждать до следующего приёма', 'Максимум за 24 часа']),
     uz: L('Oʻzbekcha', 'uz-UZ', false, ['Ertalab', 'Tushda', 'Kechqurun', 'Uxlashdan oldin', 'Tabletka', 'Kapsula', 'Suyuq dori (ml)', 'Tomchi', 'Purkash',
-      'Ovqatdan oldin', 'Ovqat bilan', 'Ovqatdan keyin', 'Kunlar soni', 'Har kuni. Soʻramasdan toʻxtatmang.',
-      'Alkogol mumkin emas', 'Uyqu keltirishi mumkin. Mashina haydamang.', 'Oʻzingizni yaxshi his qilsangiz ham, oxirigacha iching', 'Idishni chayqating', 'Muzlatkichda saqlang', 'Butunligicha yuting',
-      'Mening dorilarim', 'Qutidagi xuddi shu belgini toping', 'Savolingiz bormi? Farmatsevtdan soʻrang.', 'Ichildi', 'Tinglash', 'Faqat kerak boʻlganda', 'Keyingi dozagacha necha soat kutish', '24 soatda eng koʻpi']),
+      'Ovqatdan oldin', 'Ovqat bilan', 'Ovqatdan keyin', 'Necha kun', 'Har kuni. Maslahatlashmasdan toʻxtatmang.',
+      'Spirtli ichimlik ichmang', 'Uyqu keltirishi mumkin. Mashina haydamang.', 'Yaxshi boʻlib qolsangiz ham, dorini oxirigacha iching', 'Idishni chayqating', 'Sovitkichda saqlang', 'Chaynamasdan, butun yuting',
+      'Mening dorilarim', 'Qutidagi xuddi shu belgini toping', 'Savolingiz bormi? Farmatsevtdan soʻrang.', 'Ichildi', 'Tinglash', 'Faqat kerak boʻlganda', 'Keyingi dozagacha necha soat kutiladi', '24 soatda koʻpi bilan']),
     ar: L('العربية', 'ar-SA', false, ['الصباح', 'الظهر', 'المساء', 'عند النوم', 'قرص', 'كبسولة', 'سائل (مل)', 'قطرات', 'بخات',
-      'قبل الأكل', 'مع الأكل', 'بعد الأكل', 'عدد الأيام', 'كل يوم. لا تتوقف دون استشارة.',
-      'ممنوع الكحول', 'قد يسبب النعاس. لا تقد السيارة.', 'أكمل الدواء كله حتى لو تحسنت', 'رج الزجاجة', 'يحفظ في الثلاجة', 'ابلعه كاملا',
-      'أدويتي', 'ابحث عن العلامة نفسها على العلبة', 'لديك أسئلة؟ اسأل الصيدلي.', 'تم', 'استمع', 'عند الحاجة فقط', 'عدد ساعات الانتظار قبل الجرعة التالية', 'الحد الأقصى في 24 ساعة'], 'rtl'),
+      'قبل الأكل', 'مع الأكل', 'بعد الأكل', 'عدد الأيام', 'كل يوم. لا تتوقف عن الدواء دون استشارة.',
+      'لا تشرب الكحول', 'قد يسبب النعاس. لا تقد السيارة.', 'أكمل الدواء كله حتى لو شعرت بتحسن', 'رُجّ الزجاجة', 'احفظه في الثلاجة', 'ابلعه كاملاً دون مضغ',
+      'أدويتي', 'ابحث عن العلامة نفسها على العلبة', 'لديك أسئلة؟ اسأل الصيدلي.', 'تم أخذه', 'استمع', 'عند الحاجة فقط', 'عدد ساعات الانتظار قبل الجرعة التالية', 'الحد الأقصى في 24 ساعة'], 'rtl'),
     hi: L('हिन्दी', 'hi-IN', false, ['सुबह', 'दोपहर', 'शाम', 'सोते समय', 'गोली', 'कैप्सूल', 'तरल दवा (ml)', 'बूँदें', 'पफ',
-      'खाने से पहले', 'खाने के साथ', 'खाने के बाद', 'दिनों की संख्या', 'हर दिन। बिना पूछे बंद न करें।',
-      'शराब न पिएँ', 'नींद आ सकती है। गाड़ी न चलाएँ।', 'पूरी दवा खत्म करें, चाहे आप ठीक महसूस करें', 'बोतल को हिलाएँ', 'फ्रिज में रखें', 'पूरा निगलें',
+      'खाने से पहले', 'खाने के साथ', 'खाने के बाद', 'कितने दिन', 'हर दिन। बिना पूछे बंद न करें।',
+      'शराब न पिएँ', 'नींद आ सकती है। गाड़ी न चलाएँ।', 'पूरी दवा खत्म करें, चाहे आप ठीक महसूस करें', 'बोतल को हिलाएँ', 'फ्रिज में रखें', 'बिना चबाए पूरा निगलें',
       'मेरी दवाइयाँ', 'डिब्बे पर यही निशान ढूँढें', 'कोई सवाल? अपने फार्मासिस्ट से पूछें।', 'ले ली', 'सुनें', 'सिर्फ़ ज़रूरत होने पर', 'अगली खुराक से पहले इतने घंटे रुकें', '24 घंटे में ज़्यादा से ज़्यादा'])
   };
 
@@ -122,22 +122,8 @@
     } catch { return null; }
   }
 
-  const num = d => ({ 0.5: '½', 1.5: '1½' })[d] || String(d);
-  const unit = (form, n) => form === 'liquid' ? 'ml' : ({ tablet: 'tablet', capsule: 'capsule', drops: 'drop', puffs: 'puff' })[form] + (n > 1 ? 's' : '');
-
-  // Plain-English statement of what the pictures say, for the pharmacist to check against the prescription.
-  function readback(m) {
-    const at = SLOTS.map((s, i) => m.doses[i] ? num(m.doses[i]) + ' ' + unit(m.form, m.doses[i]) + ' ' + (s === 'bedtime' ? 'at bedtime' : s === 'midday' ? 'at midday' : 'in the ' + s) : '').filter(Boolean);
-    const food = m.food === 'any' ? 'with or without food' : m.food + ' food';
-    if (m.need) {
-      const { dose, gap, times } = m.need, ok = dose && gap && times, max = dose * times;
-      return { take: ok ? 'only when needed, ' + num(dose) + ' ' + unit(m.form, dose) + ' at a time, waiting at least ' + gap + ' hours between doses' : '', food,
-        perDay: ok ? 'at most ' + num(max) + ' ' + unit(m.form, max) + ' in 24 hours' : 'not set', supply: m.days ? 'use for up to ' + m.days + (m.days > 1 ? ' days' : ' day') : 'no end date' };
-    }
-    const day = total(m);
-    return { take: at.join(', '), food, perDay: day + ' ' + unit(m.form, day),
-      supply: m.days ? day * m.days + ' ' + unit(m.form, day * m.days) + ' for ' + m.days + (m.days > 1 ? ' days' : ' day') : 'ongoing' };
-  }
+  // The invisible left-to-right marks matter: without them Arabic text shows 1½ as ½1.
+  const num = d => ({ 0.5: '½', 1.5: '\u200e1½\u200e' })[d] || String(d);
 
   // Patient-language text: used for the listen button, copying, and the text-only QR code.
   function toText(card) {
@@ -149,6 +135,6 @@
     return meds.join('\n\n') + '\n\n' + t.ask;
   }
 
-  const api = { keys, GAPS, MAX_TIMES, SLOTS, MARKS, DOSES, FORMS, FOODS, WARN, LANGS, MAX_MEDS, MAX_NAME, MAX_DAYS, cleanName, total, validate, encode, decode, num, readback, toText };
+  const api = { keys, GAPS, MAX_TIMES, SLOTS, MARKS, DOSES, FORMS, FOODS, WARN, LANGS, MAX_MEDS, MAX_NAME, MAX_DAYS, cleanName, total, validate, encode, decode, num, toText };
   if (typeof module !== 'undefined') module.exports = api; else root.Tamga = api;
 })(this);

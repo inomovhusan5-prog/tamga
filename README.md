@@ -7,6 +7,7 @@ Picture medicine cards for patients who cannot read the label. Static site: no s
 Every push to `main` runs the tests and publishes the site to the `gh-pages` branch, which GitHub Pages serves at https://inomovhusan5-prog.github.io/tamga/. Any other static host works too. On a real host the QR code opens the picture card; inside a sandboxed preview it holds the text instructions instead.
 
 - `core.js` phrasebook, validation, link codec
+- `i18n.js` the page's own words in the same seven languages
 - `art.js` pictograms and the card
 - `app.js` pharmacist and patient screens
 - `tools.js` translation review (`#review`) and comprehension test (`#study`)

@@ -2,20 +2,18 @@
 const T = Tamga, $ = id => document.getElementById(id);
 const esc = TamgaArt.esc;
 // Text that leaves the page carries the draft notice too, just as the card does.
-const outText = c => (T.LANGS[c.lang].reviewed ? '' : 'DRAFT TRANSLATION. NOT FOR PATIENT USE.\n\n') + T.toText(c);
+const outText = c => (T.LANGS[c.lang].reviewed ? '' : t('draft', 0, c.lang).toUpperCase() + '\n\n') + T.toText(c);
 const cap = s => s && s[0].toUpperCase() + s.slice(1);
 const framed = self !== top;               // embedded previews cannot print or receive card links
-const { mark, cardHTML } = TamgaArt;
+const { mark, cardHTML } = TamgaArt, { t, unit } = TamgaUI;
 
 // ---- Pharmacist side: one question at a time.
 const STEPS = ['lang', 'name', 'when', 'more', 'check', 'done'];
-const LABEL = { lang: 'Language', name: 'Medicine', when: 'When', more: 'Details', check: 'Check', done: 'Hand over' };
-const ASKED = { lang: 'Which language does the patient read or speak?', name: 'What is the medicine?', when: 'How much, and when?', more: 'A few details', check: 'Does this match the prescription?', done: 'Ready to hand over' };
 // Whole tablets and capsules start at 1. Nothing else is guessed: days, millilitres, drops and puffs must be chosen.
 const usual = form => form === 'tablet' || form === 'capsule' ? 1 : null;
 const blank = () => ({ name: '', form: 'tablet', amt: 1, doses: [0, 0, 0, 0], food: 'any', days: NaN, warn: [], need: null });
-const fresh = lang => ({ card: { lang: lang || 'en', meds: [blank()] }, at: 0, step: 'lang' });
-const sample = () => ({ at: 0, step: 'check', sample: true, card: { lang: 'es', meds: [
+const fresh = lang => ({ card: { lang: lang || TamgaUI.lang, meds: [blank()] }, at: 0, step: 'lang' });
+const sample = () => ({ at: 0, step: 'check', sample: true, card: { lang: TamgaUI.lang, meds: [
   { name: 'Amlodipine 5 mg', form: 'tablet', amt: 1, doses: [1, 0, 0, 0], food: 'any', days: 0, warn: [], need: null },
   { name: 'Metformin 500 mg', form: 'tablet', amt: 1, doses: [1, 0, 1, 0], food: 'with', days: 0, warn: [], need: null },
   { name: 'Amoxicillin 500 mg', form: 'capsule', amt: 1, doses: [1, 1, 0, 1], food: 'any', days: 7, warn: ['finish'], need: null },
@@ -37,29 +35,38 @@ function change(fn, group) {
   if (past.length > 60) past.shift();
   fn(); approved = ''; $('problem').textContent = ''; draw();
 }
-// What is still missing on one step, in words. Uses the same rules that lock the finished card.
+// What is still missing on one step, in words. The rules in core.js decide; this only explains them.
 function missing(step, m = cur(), k = st.at) {
-  const probe = o => T.validate({ lang: st.card.lang, meds: [{ name: 'x', form: m.form, doses: [T.DOSES[m.form][0], 0, 0, 0], food: 'any', days: 1, warn: [], need: null, ...o }] })[0]?.replace(/^x: /, '') || '';
-  if (step === 'name') { const n = T.cleanName(m.name); return !n ? 'Type the name and strength first.' : st.card.meds.some((o, i) => i !== k && T.cleanName(o.name).toLowerCase() === n.toLowerCase()) ? n + ' is already on this card.' : ''; }
-  if (step === 'when') return !m.amt ? 'Choose how much to take each time.' : !m.need && !T.total(m) ? 'Choose how often.' : cap(probe({ doses: m.doses, need: m.need }));
-  if (step === 'more') return Number.isInteger(m.days) ? cap(probe({ doses: m.doses, need: m.need, food: m.food, days: m.days, warn: m.warn })) : 'Choose for how long.';
+  const probe = o => { const p = T.validate({ lang: st.card.lang, meds: [{ name: 'x', form: m.form, doses: [T.DOSES[m.form][0], 0, 0, 0], food: 'any', days: 1, warn: [], need: null, ...o }] })[0]; if (!p) return '';
+    const known = [[/hours to wait/, 'eGap'], [/most doses/, 'eTimes'], [/Swallow whole/, 'eWhole'], [/days must/, 'eDays']].find(([r]) => r.test(p)); return known ? t(known[1]) : cap(p.replace(/^x: /, '')); };
+  if (step === 'name') { const n = T.cleanName(m.name); return !n ? t('eName') : st.card.meds.some((o, i) => i !== k && T.cleanName(o.name).toLowerCase() === n.toLowerCase()) ? t('eDup', n) : ''; }
+  if (step === 'when') return !m.amt ? t('eAmt') : !m.need && !T.total(m) ? t('eOften') : probe({ doses: m.doses, need: m.need });
+  if (step === 'more') return Number.isInteger(m.days) ? probe({ doses: m.doses, need: m.need, food: m.food, days: m.days, warn: m.warn }) : t('eLong');
   return '';
 }
 const firstGap = (m, k) => ['name', 'when', 'more'].find(s => missing(s, m, k));
-const FORMNAME = { tablet: 'Tablet', capsule: 'Capsule', liquid: 'Liquid', drops: 'Drops', puffs: 'Inhaler' };
-const FOODNAME = { any: 'Doesn’t matter', before: 'Before food', with: 'With food', after: 'After food' };
-const WARNNAME = { alcohol: 'No alcohol', drive: 'Do not drive', finish: 'Finish all of it', shake: 'Shake', fridge: 'Keep in fridge', whole: 'Swallow whole' };
-const say = (form, d) => T.num(d) + (form === 'liquid' ? ' ml' : '');
-const group = (id, names, pic) => $(id).innerHTML = Object.entries(names).map(([k, v]) => `<button type="button" data-v="${k}">${pic ? `<i>${pic(k)}</i>` : ''}<span>${v}</span></button>`).join('');
+const say = (form, d) => form === 'liquid' ? '\u200e' + T.num(d) + ' ml' : T.num(d);   // the mark keeps “5 ml” in order inside Arabic
+// The check, as labels and numbers: no sentence to mistranslate, no plural to get wrong.
+function review(m) {
+  const line = (k, v) => `<li>${k ? `<span>${esc(k)}</span> ` : ''}<b>${esc(v)}</b></li>`, day = m.need ? m.need.dose * m.need.times : T.total(m), what = t('f_' + m.form) + '\u00a0×\u00a0';
+  return '<ul>' + (m.need ? line(t('o_need'), '') + line(t('rOnce'), what + say(m.form, m.need.dose)) + line(t('rGap'), unit(m.need.gap, 'hour')) + line(t('rMost'), what + say(m.form, day))
+    : T.SLOTS.map((s, i) => m.doses[i] ? line(t(s), what + say(m.form, m.doses[i])) : '').join('') + line(t('rDay'), say(m.form, day))) +
+    line('', m.days ? unit(m.days, 'day') : t('forever')) + (m.days && !m.need ? line(t('rAll'), say(m.form, day * m.days)) : '') + (m.food === 'any' ? '' : line('', t('d_' + m.food))) + m.warn.map(w => line('', t('w_' + w))).join('') + '</ul>';
+}
+const group = (id, names, pic) => $(id).innerHTML = names.map(([k, v]) => `<button type="button" data-v="${k}">${pic ? `<i>${pic(k)}</i>` : ''}<span>${esc(v)}</span></button>`).join('');
 const { icon } = TamgaArt;
-$('langs').innerHTML = Object.entries(T.LANGS).map(([k, l]) => `<button type="button" data-v="${k}"><span lang="${l.tag}">${l.name}</span>${l.reviewed ? '' : '<small>draft</small>'}</button>`).join('');
-group('forms', FORMNAME, icon); group('foods', FOODNAME, k => k === 'any' ? TamgaArt.either : icon(k)); group('warns', WARNNAME, icon);
-group('often', { 1: 'Once a day', 2: 'Twice a day', 3: '3 times a day', 4: '4 times a day', need: 'Only when needed' });
-$('gap').innerHTML = T.GAPS.map(g => `<button type="button" data-v="${g}">${g} hours</button>`).join('');
-$('times').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('');
-group('long', { 3: '3 days', 5: '5 days', 7: '7 days', 10: '10 days', 14: '14 days', 0: 'Every day, no end date' });
-$('slots').innerHTML = T.SLOTS.map((s, i) => `<div class="slot s${i}"><button type="button" class="turn" data-i="${i}">${TamgaArt.sky(i)}<b>${cap(s)}</b><output id="d${i}"></output></button><div><button type="button" data-i="${i}" data-d="-1" aria-label="Less, ${s}">−</button><button type="button" data-i="${i}" data-d="1" aria-label="More, ${s}">+</button></div></div>`).join('');
-$('path').innerHTML = STEPS.map((s, i) => `<li><button type="button" data-go="${s}"><i>${i + 1}</i><span>${LABEL[s]}</span></button></li>`).join('');
+$('tongue').innerHTML = Object.entries(T.LANGS).map(([k, l]) => `<option value="${k}" lang="${l.tag}">${l.name}</option>`).join('');
+// Every button that has words on it. Runs again when the page language changes.
+function labels() {
+  const of = (p, list) => list.map(k => [k, t(p + k)]);
+  $('tongue').value = TamgaUI.lang;
+  $('langs').innerHTML = Object.entries(T.LANGS).map(([k, l]) => `<button type="button" data-v="${k}"><span lang="${l.tag}">${l.name}</span>${l.reviewed ? '' : `<small>${t('draftTag')}</small>`}</button>`).join('');
+  group('forms', of('f_', T.FORMS), icon); group('foods', of('d_', T.FOODS), k => k === 'any' ? TamgaArt.either : icon(k)); group('warns', of('w_', T.WARN), icon);
+  group('often', of('o_', [1, 2, 3, 4, 'need'])); group('gap', T.GAPS.map(g => [g, unit(g, 'hour')])); group('times', [1, 2, 3, 4, 5, 6].map(n => [n, n]));
+  group('long', [...[3, 5, 7, 10, 14].map(n => [n, unit(n, 'day')]), [0, t('forever')]]);
+  $('slots').innerHTML = T.SLOTS.map((s, i) => `<div class="slot s${i}"><button type="button" class="turn" data-i="${i}">${TamgaArt.sky(i)}<b>${t(s)}</b><output id="d${i}"></output></button><div><button type="button" data-i="${i}" data-d="-1" aria-label="${t('less')}: ${t(s)}">−</button><button type="button" data-i="${i}" data-d="1" aria-label="${t('plus')}: ${t(s)}">+</button></div></div>`).join('');
+  $('path').innerHTML = STEPS.map((s, i) => `<li><button type="button" data-go="${s}"><i>${i + 1}</i><span>${t('p_' + s)}</span></button></li>`).join('');
+}
 
 const open = s => { const i = STEPS.indexOf(s), now = STEPS.indexOf(st.step); return s === 'done' ? same() : s === 'check' ? !firstGap() : i <= now || STEPS.slice(1, i).every(x => !missing(x)); };
 let amountsFor = '';
@@ -69,7 +76,9 @@ function draw() {
   const step = st.step, at = STEPS.indexOf(step), bad = T.validate(c), untouched = c.meds.length === 1 && !m.name && !T.total(m);
   document.querySelectorAll('[data-step]').forEach(e => e.hidden = e.dataset.step !== step);
   $('make').dataset.at = step;
-  $('q').textContent = ASKED[step];
+  $('q').textContent = t('q_' + step);
+  // Someone who picks a language for the card often wants to read the page in it too.
+  $('whole').hidden = c.lang === TamgaUI.lang || step === 'done'; $('whole').textContent = t('whole', 0, c.lang); $('whole').lang = T.LANGS[c.lang].tag;
   $('path').querySelectorAll('button').forEach((b, i) => { b.disabled = !open(b.dataset.go); b.classList.toggle('past', i < at); i === at ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
   $('example').hidden = !untouched; $('clear').hidden = untouched; $('undo').hidden = !past.length;
   set('langs', v => v === c.lang);
@@ -83,7 +92,7 @@ function draw() {
   const count = m.doses.filter(Boolean).length;
   set('amount', v => +v === m.amt); set('often', v => v === 'need' ? m.need : !m.need && +v === count);
   $('rest').hidden = !m.amt; $('set').hidden = !!m.need || !count; $('needs').hidden = !m.need;
-  m.doses.forEach((d, i) => { const box = $('d' + i).closest('.slot'); $('d' + i).textContent = d ? say(m.form, d) : 'Off'; box.classList.toggle('off', !d); box.querySelector('.turn').setAttribute('aria-pressed', !!d); });
+  m.doses.forEach((d, i) => { const box = $('d' + i).closest('.slot'); $('d' + i).textContent = d ? say(m.form, d) : t('off'); box.classList.toggle('off', !d); box.querySelector('.turn').setAttribute('aria-pressed', !!d); });
   set('gap', v => +v === m.need?.gap); set('times', v => +v === m.need?.times);
   $('times').querySelectorAll('button').forEach(b => b.disabled = !!m.need?.gap && b.dataset.v * m.need.gap > 24);
   // Details
@@ -92,14 +101,14 @@ function draw() {
   if (document.activeElement !== $('days')) $('days').value = m.days > 0 && !$('long').querySelector(`[data-v="${m.days}"]`) ? m.days : '';
   // Check
   $('read').innerHTML = c.meds.map((x, i) => {
-    const gap = firstGap(x, i), r = T.readback(x), name = esc(T.cleanName(x.name) || 'New medicine');
-    return `<div class="med">${mark(i)}<div><b>${name}</b><p>${gap ? `<em>${esc(missing(gap, x, i))}</em>` : `${cap(esc(r.take))}, ${r.food}.<br>Total per day: ${r.perDay}. Supply: ${r.supply}.`}</p></div><div class="row"><button type="button" class="quiet" data-edit="${i}" aria-label="Edit ${name}">Edit</button>${c.meds.length > 1 ? `<button type="button" class="quiet" data-drop="${i}" aria-label="Remove ${name}">Remove</button>` : ''}</div></div>`;
+    const gap = firstGap(x, i), name = esc(T.cleanName(x.name) || t('newMed'));
+    return `<div class="med">${mark(i)}<div><b>${name}</b>${gap ? `<p><em>${esc(missing(gap, x, i))}</em></p>` : review(x)}</div><div class="row"><button type="button" class="quiet" data-edit="${i}" aria-label="${t('edit')}: ${name}">${t('edit')}</button>${c.meds.length > 1 ? `<button type="button" class="quiet" data-drop="${i}" aria-label="${t('remove')}: ${name}">${t('remove')}</button>` : ''}</div></div>`;
   }).join('');
   $('add').hidden = c.meds.length >= T.MAX_MEDS;
   $('foot').hidden = step === 'done'; $('back').hidden = step === 'lang';
-  $('next').textContent = step === 'check' ? 'Yes, it matches' : step === 'more' ? 'Check the card' : 'Next';
+  $('next').textContent = t(step === 'check' ? 'yes' : step === 'more' ? 'toCheck' : 'next');
   $('next').disabled = step === 'check' && bad.length > 0;
-  $('cardnote').textContent = st.sample ? 'Example prescription, not medical advice.' : step === 'check' || step === 'done' ? 'The patient’s card' : 'The card fills in as you answer.';
+  $('cardnote').textContent = t(st.sample ? 'nExample' : step === 'check' || step === 'done' ? 'nCard' : 'nFill');
   $('card').innerHTML = cardHTML(c); $('card').classList.toggle('many', c.meds.length > 3);   // printed slightly smaller so the code stays on page one
   issue(step === 'done');
   try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {}
@@ -131,13 +140,15 @@ function issue(on) {
   const q = qrcode(0, framed ? 'L' : 'M');   // written instructions are long: fewer, larger squares scan better
   $('out').classList.toggle('dense', framed);
   try { q.addData(framed ? outText(st.card) : link); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); }
-  catch { $('qr').textContent = 'This card is too long for a code. Print it instead.'; }
-  $('qrnote').textContent = framed ? 'In this preview the code holds the written instructions, so any phone can read them offline. On your own site it opens the picture card.' : 'Let the patient scan this with their phone, or print the card.';
+  catch { $('qr').textContent = t('tooLong'); }
+  $('qrnote').textContent = t(framed ? 'framed' : 'scan');
 }
 $('print').hidden = $('stick').hidden = framed;
 const pick = (id, fn) => $(id).onclick = e => { const b = e.target.closest('button'); if (b) fn(b.dataset.v, b); };
 $('form').onsubmit = e => { e.preventDefault(); next(); };
 $('back').onclick = back;
+$('tongue').onchange = e => TamgaUI.set(e.target.value);
+$('whole').onclick = () => { TamgaUI.set(st.card.lang); $('q').focus({ preventScroll: true }); };
 $('path').onclick = e => { const s = e.target.closest('button')?.dataset.go; if (s && s !== st.step) go(s); };
 pick('langs', v => { if (v !== st.card.lang) change(() => st.card.lang = v); go(st.card.meds.length > 1 || !firstGap() ? 'check' : 'name'); });
 $('name').oninput = e => change(() => { cur().name = e.target.value; st.sample = false; }, 'name' + st.at);
@@ -174,7 +185,7 @@ $('print').onclick = () => print();
 // Box stickers: the same marks as the card, large enough to see across a kitchen.
 $('stick').onclick = () => { $('stickers').innerHTML = st.card.meds.map((m, i) => `<div>${mark(i)}<b>${esc(m.name)}</b></div>`).join(''); document.body.classList.add('sticking'); print(); };
 addEventListener('afterprint', () => document.body.classList.remove('sticking'));
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(outText(st.card)); $('said').textContent = 'Copied.'; } catch { $('said').textContent = 'Copying is blocked here. Use the code instead.'; } };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(outText(st.card)); $('said').textContent = t('copied'); } catch { $('said').textContent = t('noCopy'); } };
 $('view').onclick = () => showPatient(st.card, true);
 
 // ---- Patient side
@@ -186,7 +197,7 @@ function showPatient(card, preview) {
   $('shop').hidden = true; box.hidden = false; box.dir = l.dir;
   const voice = () => self.speechSynthesis?.getVoices().find(v => v.lang.slice(0, 2).toLowerCase() === card.lang);
   const paint = () => {
-    box.innerHTML = '<div class="actions">' + (preview ? '<button id="leave" class="quiet">Back</button>' : '') + (voice() ? `<button id="say">${TamgaArt.speaker}${esc(l.t.listen)}</button>` : '') + '</div>' + cardHTML(card, taken);
+    box.innerHTML = '<div class="actions">' + (preview ? '<button id="leave" class="quiet">' + esc(t('back')) + '</button>' : '') + (voice() ? `<button id="say">${TamgaArt.speaker}${esc(l.t.listen)}</button>` : '') + '</div>' + cardHTML(card, taken);
     if (preview) $('leave').onclick = () => { self.speechSynthesis?.cancel(); box.hidden = true; $('shop').hidden = false; scrollTo({ top: from, behavior: 'instant' }); asked?.focus({ preventScroll: true }); };
     if ($('say')) $('say').onclick = () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(T.toText(card).replace(/½/g, '0.5').replace(/ × /g, ', ')); u.lang = l.tag; u.voice = voice(); u.rate = .85; speechSynthesis.speak(u); };
   };
@@ -209,15 +220,17 @@ function route() {
 function load3D() { if (!$('three')) { const s = document.createElement('script'); s.id = 'three'; s.src = 'scene.js'; document.body.append(s); } }
 function start(data) {
   if (location.hash.startsWith('#c=')) {
+    TamgaUI.paint();
     const card = T.decode(location.hash.slice(3));
     if (card) return showPatient(card, false);
     $('shop').hidden = true; $('patient').hidden = false;
-    $('patient').innerHTML = '<h1>This card is damaged</h1><p>Do not guess the dose. Ask your pharmacist for a new card.</p>';
+    $('patient').innerHTML = `<h1>${esc(t('bad'))}</h1><p>${esc(t('badP'))}</p>`;
     return;
   }
   let saved = data; if (!saved?.card) try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (usable(saved)) st = revive(saved);
-  draw();
+  // The page language can change at any moment, even half-way through a card.
+  TamgaUI.on(() => { labels(); draw(); }); TamgaUI.paint();
   document.querySelectorAll('.dots').forEach(d => d.innerHTML = Array.from({ length: 100 }, (_, i) => i < d.dataset.n ? '<i class="on"></i>' : '<i></i>').join(''));
   route();
 }
